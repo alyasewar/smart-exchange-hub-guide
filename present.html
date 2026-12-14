@@ -181,7 +181,8 @@ audio{width:100%;margin-top:10px}
 #bar{position:fixed;inset-inline:0;bottom:0;height:44px;display:flex;background:var(--paper);border-top:1px solid var(--ink);z-index:6}
 #bar button{flex:1 1 0;min-width:0;border-inline-end:1px solid var(--line);font:12px var(--mono);color:var(--mute);padding:0 6px;text-align:start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;position:relative}
 :root[lang=ar] #bar button{font-family:var(--serif);font-size:13px}
-#bar button b{display:block;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis}
+#bar button{display:block}
+#bar button b{display:inline;font-weight:600;color:var(--ink);margin-inline-end:6px}
 #bar button.talk{background:rgba(216,135,77,.08)}
 #bar button[aria-current=true]{background:var(--ink);color:#d9d7d0}
 #bar button[aria-current=true] b{color:#f3f2ee}

@@ -21,7 +21,7 @@ main a,#xcard a{color:var(--blue);text-underline-offset:3px}
 main :is(h2,h3,h4),#xcard :is(h3,h4){color:var(--navy);font-family:var(--display);letter-spacing:-.01em}
 :root[lang=ar] main :is(h2,h3,h4),:root[lang=ar] #xcard :is(h3,h4){letter-spacing:0}
 code{font:.88em var(--mono);background:var(--sky);color:var(--navy);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
-.k{font:600 14px/1.4 var(--sans);color:var(--mute)}
+:where(main,#xcard) .k{font:600 14px/1.4 var(--sans);color:var(--mute)}
 .chip{display:inline-block;font:600 13px/1 var(--sans);color:var(--c);border:1.5px solid var(--c);padding:4px 9px;border-radius:6px;background:var(--surface)}
 
 /* top bar */
@@ -85,7 +85,7 @@ section.sec{padding:72px 0 8px}
 .sh p{order:3;margin:14px 0 0;max-width:68ch;color:var(--mute);font-size:18px}
 .sh{display:flex;flex-direction:column}
 .sh::after{order:2}
-.rv{opacity:1}
+:where(main,#xcard) .rv{opacity:1}
 .cardx{background:var(--surface);border:1px solid var(--rule);border-radius:10px;padding:22px 24px}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
@@ -103,7 +103,7 @@ section.sec{padding:72px 0 8px}
 .pin i{position:absolute;top:-11px;right:-11px;width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font:700 13px/22px var(--sans);font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff;transition:transform .15s}
 .pin:hover,.pin:focus-visible,.shot.all .pin{box-shadow:0 0 0 2px var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
 .pin:hover i{transform:scale(1.18)}
-.talk{display:grid;grid-template-columns:1fr;gap:20px}
+main .talk{display:grid;grid-template-columns:1fr;gap:20px}
 .tside{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:4px 36px}
 .tside>.meta,.tside>h3{grid-column:1/-1}
 @media (max-width:900px){.tside{grid-template-columns:1fr}}
@@ -120,8 +120,8 @@ section.sec{padding:72px 0 8px}
 .thumbs button em{position:absolute;inset:0;display:grid;place-items:center;font:600 12px/1.2 var(--sans);font-style:normal;color:#fff;padding:4px;text-align:center}
 .tside h3{font-size:32px;line-height:1.05;margin:6px 0 8px}
 .tside .meta{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute)}
-.say ol{padding-inline-start:22px;margin:8px 0 10px}
-.say li{margin:0 0 8px;max-width:62ch}
+:where(main,#xcard) .say ol{padding-inline-start:22px;margin:8px 0 10px}
+:where(main,#xcard) .say li{margin:0 0 8px;max-width:62ch}
 details.acc{border-top:1px solid var(--rule2);padding:10px 0}
 details.acc summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:10px;align-items:baseline;color:var(--navy)}
 details.acc summary::-webkit-details-marker{display:none}
@@ -146,7 +146,7 @@ details.acc p{margin:8px 0 0;padding-inline-start:24px}
 .hbox.on{opacity:1;box-shadow:0 0 0 9999px rgba(14,26,61,.42)}
 .player:hover .hbox:not(.on){opacity:.5}
 .player:hover .hbox:not(.on) span{display:none}
-.url{position:absolute;left:0;top:0;background:var(--navy);color:#fff;font:13px var(--mono);padding:3px 10px;border-radius:0 0 4px 0}
+:where(main,#xcard) .url{position:absolute;left:0;top:0;background:var(--navy);color:#fff;font:13px var(--mono);padding:3px 10px;border-radius:0 0 4px 0}
 .bigplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:0;background:var(--amber);color:var(--navy);font-size:26px}
 .player.playing .bigplay,.player.started .bigplay{display:none}
 .pctl{display:flex;gap:12px;align-items:center;grid-column:1;grid-row:2}
@@ -249,7 +249,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .legend2{border-collapse:collapse;font-size:15px}
 .legend2 td{padding:6px 8px;border-bottom:1px solid var(--rule2);vertical-align:top}
 .legend2 td.n{font:700 18px var(--display)}
-.sw{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:8px;vertical-align:-1px}
+:where(main,#xcard) .sw{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:8px;vertical-align:-1px}
 .ocr{display:grid;gap:5px}
 .orow{display:flex;gap:5px;align-items:center}
 .orow .ph{font:12px var(--mono);width:92px;color:var(--mute)}
@@ -273,12 +273,12 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .ctabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
 .codev{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,1fr);gap:24px}
 @media (max-width:1100px){.codev{grid-template-columns:1fr}}
-.code{direction:ltr;text-align:left;background:#0e1a3d;color:#e6ebf5;border-radius:8px;padding:16px 0;font:14px/1.6 var(--mono);overflow:auto}
-.code .hd{font-size:12px;color:#93a3c7;padding:0 18px 10px;border-bottom:1px solid #2a3a66;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px}
-.code .cl{display:flex;white-space:pre-wrap;transition:opacity .3s,background .3s;padding-right:14px}
-.code .cl i{font-style:normal;width:50px;flex:none;text-align:right;padding-right:14px;color:#5d6d95}
-.code.has .cl{opacity:.38}
-.code.has .cl.on{opacity:1;background:rgba(217,130,43,.18);box-shadow:inset 3px 0 0 var(--amber)}
+:where(main,#xcard) .code{direction:ltr;text-align:left;background:#0e1a3d;color:#e6ebf5;border-radius:8px;padding:16px 0;font:14px/1.6 var(--mono);overflow:auto}
+:where(main,#xcard) .code .hd{font-size:12px;color:#93a3c7;padding:0 18px 10px;border-bottom:1px solid #2a3a66;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px}
+:where(main,#xcard) .code .cl{display:flex;white-space:pre-wrap;transition:opacity .3s,background .3s;padding-right:14px}
+:where(main,#xcard) .code .cl i{font-style:normal;width:50px;flex:none;text-align:right;padding-right:14px;color:#5d6d95}
+:where(main,#xcard) .code.has .cl{opacity:.38}
+:where(main,#xcard) .code.has .cl.on{opacity:1;background:rgba(217,130,43,.18);box-shadow:inset 3px 0 0 var(--amber)}
 .csteps{display:flex;flex-direction:column;border-top:1px solid var(--rule)}
 .csteps button{text-align:start;border:0;border-bottom:1px solid var(--rule);background:transparent;padding:10px 6px;font-size:16px;line-height:1.45;color:var(--text)}
 .csteps button.on{background:var(--surface);box-shadow:inset 3px 0 0 var(--amber)}
