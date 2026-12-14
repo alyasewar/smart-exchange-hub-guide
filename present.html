@@ -53,6 +53,12 @@ body.map .stop *{pointer-events:none}
 .k-intro .k{font-size:26px}
 .k-intro h2{font-size:120px;line-height:1;margin:14px 0 18px;font-weight:700}
 .k-intro p{font-size:34px;margin:0;max-width:1200px;line-height:1.35}
+.sthumbs{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:30px;max-width:1500px}
+.sthumbs button{width:260px;padding:0;border:0;background:none;cursor:pointer;text-align:start;color:var(--ink)}
+.sthumbs img,.sthumbs .ph{display:block;width:260px;height:146px;object-fit:cover;border:1px solid var(--ink);border-radius:6px;background:#fff}
+.sthumbs .ph{display:grid;place-items:center;padding:12px;text-align:center;font-size:22px;background:#232323;color:#f3f2ee}
+.sthumbs b{display:block;font-size:20px;font-weight:600;margin-top:6px;line-height:1.2}
+.sthumbs button:hover img,.sthumbs button:hover .ph,.sthumbs button:focus-visible img{outline:4px solid var(--hot);outline-offset:2px}
 .k-intro ol{list-style:none;padding:0;margin:34px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;max-width:1400px;font-size:28px;color:var(--mute)}
 .maplabel{position:absolute;width:2200px;white-space:normal;font-weight:700;color:var(--ink);transform:translate(-50%,0);text-align:center;line-height:1;pointer-events:none;opacity:0;transition:opacity .6s}
 .maplabel small{display:block;font-family:var(--mono);font-weight:400;font-size:.36em;margin-top:.25em;color:var(--mute)}
@@ -279,7 +285,7 @@ function build() {
     const p = part("sp-" + name, spn(name), `${clock(start)}–${clock(t)}`, true);
     p.speaker = name; p.start = start;
     add(p, { id: "part-" + name.toLowerCase(), kind: "intro", title: spn(name), k: [...new Set(mine.map(([s]) => D.chapters[s.ch]))].join(" · "),
-      sub: `${x.startsAt} ${clock(start)} · ${clock(dur)}`, list: mine.map(([s]) => s.title), speaker: name });
+      sub: `${x.startsAt} ${clock(start)} · ${clock(dur)}`, list: mine.map(([s]) => s.title), speaker: name, slides: mine.map(([s]) => s) });
     let st = start;
     for (const [s] of mine) { add(p, { id: s.id, kind: "slide", s, speaker: name, at: st, n: s.say.length }); st += secs(s.time); }
   }
@@ -322,7 +328,9 @@ function html(s) {
   switch (s.kind) {
     case "title": return `<h1>Smart Exchange Hub</h1><h2>${lang === "ar" ? "كيف نقدّمه، وكل ما وراءه" : "How to present it, and everything behind it"}</h2><div class="foot">${esc(lang === "ar" ? "اضغطي المسافة للمتابعة" : "Use space bar to advance")}</div>`;
     case "mapstop": return "";
-    case "intro": return `${s.k ? `<span class="k">${esc(s.k)}</span>` : `<span class="k">${esc(x.part)} ${s.part}</span>`}<h2>${esc(s.title)}</h2>${s.sub ? `<p>${esc(s.sub)}</p>` : ""}<ol>${s.list.map(l => `<li>${esc(l)}</li>`).join("")}</ol>`;
+    case "intro": if (s.slides) return `<span class="k">${esc(s.k)}</span><h2>${esc(s.title)}</h2><p>${esc(s.sub)}</p><div class="sthumbs">${s.slides.map(d => { const i = stops.findIndex(o => o.id === d.id);
+      return `<button type="button" data-go="${i}">${d.img ? `<img alt="" src="media/slides/${d.img}.webp" loading="lazy">` : `<span class="ph">${esc(d.kind === "demo" ? "▶ " + d.title : d.title)}</span>`}<b>${esc(d.title)}</b></button>`; }).join("")}</div>`;
+      return `${s.k ? `<span class="k">${esc(s.k)}</span>` : `<span class="k">${esc(x.part)} ${s.part}</span>`}<h2>${esc(s.title)}</h2>${s.sub ? `<p>${esc(s.sub)}</p>` : ""}<ol>${s.list.map(l => `<li>${esc(l)}</li>`).join("")}</ol>`;
     case "howto": return `<div class="two"><div class="side"><span class="k">${esc(x.howto)}</span><h3>${esc(s.title)}</h3></div><div class="list">${s.lines.map((l, i) => `<p class="ln" data-on="${i}" style="font-size:32px;line-height:1.35;border-bottom:1px dashed var(--line);margin:0;padding:12px 0">${esc(l)}</p>`).join("")}</div></div>`;
     case "slide": return slideHtml(s);
     case "stack": {
@@ -524,7 +532,8 @@ document.addEventListener("click", e => {
   const t = e.target.closest("button,[data-i]"); if (!t) return;
   if (t.dataset.term && !inMap) { e.stopPropagation(); return SE.openTerm(t.dataset.term, t); }
   if (t.dataset.dw && !inMap) { const [id, k] = t.dataset.dw.split(":"), w = SE.G().demo.find(x => x.id === id).how[+k]; return SE.openCard({ t: w[5], tag: "tech", body: w[6], viz: w[7] }, t); }
-  if (t.dataset.part != null) return goto(parts[+t.dataset.part].first);
+  if (t.dataset.go != null && !inMap) { e.stopPropagation(); return goto(+t.dataset.go); }
+  if (t.dataset.part != null) { const P = parts[+t.dataset.part]; return goto(P.talk ? P.first + 1 : P.first); }
   if (t.dataset.t) { tab = t.dataset.t; return panel(); }
   if (t.dataset.l != null) { li = +t.dataset.l; mark(); return panel(); }
   if (t.dataset.q) { const a = $("#qa-" + t.dataset.q); a.hidden = !a.hidden; t.textContent = a.hidden ? D.ui.reveal : D.ui.hide; return; }
