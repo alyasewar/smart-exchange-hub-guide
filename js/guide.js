@@ -17,24 +17,30 @@ function data() {
       code: XEN.code.map((c, i) => ({ ...c, title: A.code[i].title, q: A.code[i].q, a: A.code[i].a, steps: c.steps.map((st, j) => [st[0], A.code[i].steps[j]]) })) }; }
 }
 const slides = () => D.slides.map((s, i) => ({ ...s, en: CEN.slides[i] })).filter(s => s.en.kind !== "demo");
-const head = (id, n) => `<div class="sh"><div class="num">${String(n).padStart(2, "0")}</div><div><h2>${esc(u.sections[id])}</h2><p>${esc(u.sectionLeads[id])}</p></div></div>`;
+const head = (id, n) => `<header class="sh"><h2><span>${esc(u.sections[id])}</span></h2><p>${esc(u.sectionLeads[id])}</p></header>`;
+
+/* the hero strip: a real TD1 zone, with check digits computed like the hub's reader */
+function mrz() {
+  const v = c => c === "<" ? 0 : /\d/.test(c) ? +c : c.charCodeAt(0) - 55, cd = t => [...t].reduce((a, c, i) => a + v(c) * [7, 3, 1][i % 3], 0) % 10;
+  const pad = t => (t + "<".repeat(30)).slice(0, 30);
+  const doc = "SEHGUIDE2", l1 = pad(`IDARE${doc}${cd(doc)}CITY<EXCHANGE`), d = "261214", e = "270615";
+  const l2 = pad(`${d}${cd(d)}X${e}${cd(e)}ARE<<<<<<<<<<<`).slice(0, 29), l2f = l2 + cd(l1.slice(5) + l2.slice(0, 7) + l2.slice(8, 15) + l2.slice(18, 29));
+  const l3 = pad("SMART<EXCHANGE<HUB<<GUIDE");
+  const ar = S.lang === "ar";
+  return `<figure class="mrz" dir="ltr" aria-label="${ar ? "منطقة مقروءة آليًا" : "Machine-readable zone"}">${[l1, l2f, l3].map((l, r) => `<div>${[...l].map((c, i) => `<span style="--i:${r * 30 + i}"${(r === 0 && i === 14) ? ' class="cd"' : ""}>${c}</span>`).join("")}</div>`).join("")}
+    <figcaption><a href="#viz-mrz">${ar ? "الرقم المميّز تحققٌ حقيقي. جرّبوه" : "The marked digit is a real check digit. Try it"}</a></figcaption></figure>`;
+}
 
 /* ---------- sections ---------- */
 function start() {
   const sp = Object.keys(EN.speakers);
-  return `<div class="hero" id="hero"><svg class="deco" viewBox="0 0 560 520" aria-hidden="true">
-      <circle class="d" cx="330" cy="200" r="170" fill="#e07a2e" style="transition-delay:.05s"/>
-      <circle class="d" cx="430" cy="360" r="110" fill="#3d8fd1" style="transition-delay:.18s"/>
-      <rect class="d" x="140" y="300" width="190" height="190" rx="30" fill="#c39a1f" style="transition-delay:.3s"/>
-      <path class="d" d="M120 120 a110 110 0 0 1 220 0" fill="none" stroke="#232323" stroke-width="16" style="transition-delay:.42s"/>
-      <circle class="d" cx="250" cy="290" r="46" fill="#cf4f57" style="transition-delay:.52s"/>
-      <g class="d" style="transition-delay:.62s">${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${420 + i * 18}" y="70" width="8" height="${40 + i * 12}" rx="4" fill="#3a62a8"/>`).join("")}</g>
-      <text class="d" x="250" y="300" text-anchor="middle" fill="#fff" font-size="40" font-weight="700" font-family="JetBrains Mono" style="transition-delay:.7s">?</text>
-    </svg>
-    <h1>${esc(u.brand)}<span>${esc(u.tagline)}</span></h1>
+  return `<div class="hero" id="hero">
+    <h1>${esc(u.brand)}</h1>
+    <p class="tag">${esc(u.tagline)}</p>
+    ${mrz()}
     <p class="lead">${esc(u.intro)}</p>
-    <div class="ctas"><a class="btn solid" href="present.html">${esc(u.present)} →</a><a class="btn" href="#talk">${esc(u.sections.talk)}</a><a class="btn" href="#demo">${esc(u.sections.demo)}</a><a class="btn" href="#qa">${esc(u.sections.qa)}</a></div>
-    <div class="speakers">${sp.map(n => `<div style="--c:${SPK(n)}"><b>${esc(spName(n))}</b>${esc(g.speakers[n].role)}<br><span style="color:var(--mute)">${esc(g.speakers[n].part)}</span></div>`).join("")}</div>
+    <div class="ctas"><a class="btn solid" href="present.html">${esc(u.present)}</a><a class="btn" href="#talk">${esc(u.sections.talk)}</a><a class="btn" href="#demo">${esc(u.sections.demo)}</a><a class="btn" href="#qa">${esc(u.sections.qa)}</a></div>
+    <ol class="speakers">${sp.map(n => `<li style="--c:${SPK(n)}"><b>${esc(spName(n))}</b><span>${esc(g.speakers[n].part)}</span></li>`).join("")}</ol>
   </div>
   <div class="grid2 rv">
     <div class="cardx"><span class="k">${esc(u.sections.start)}</span>${g.start.what.map(p => `<p>${esc(p)}</p>`).join("")}</div>
@@ -59,8 +65,8 @@ function drawSlide() {
   if (e.img) media = S.slideHtml(e.img, s.title);
   else if (e.kind === "design") media = `<div class="vcard"><div class="vizbox" id="designviz"></div></div>`;
   else media = `<div class="shot" style="display:grid;place-items:center;color:#fff;text-align:center;background:#232323"><div><b style="font-size:40px">${esc(s.title)}</b><br><span class="k" style="color:#bbb">${esc(spName(e.sp))}</span></div></div>`;
-  const demoNote = e.id === "slide-10" ? `<p><a class="ghost solid" href="#demo">${esc(u.sections.demo)} →</a></p>` : "";
-  el.innerHTML = `<div>${media}<div class="tnav"><button type="button" class="ghost" data-step="-1">${S.lang === "ar" ? "→" : "←"} ${esc(u.back)}</button><button type="button" class="ghost solid" data-step="1">${esc(u.next)} ${S.lang === "ar" ? "←" : "→"}</button></div></div>
+  const demoNote = e.id === "slide-10" ? `<p><a class="ghost solid" href="#demo">${esc(u.sections.demo)}</a></p>` : "";
+  el.innerHTML = `<div>${media}<div class="tnav"><button type="button" class="ghost" data-step="-1">${esc(u.back)}</button><button type="button" class="ghost solid" data-step="1">${esc(u.next)}</button></div></div>
     <div class="tside cardx" style="--sc:${SPK(e.sp)}"><div class="meta"><span class="chip" style="--c:${SPK(e.sp)}">${esc(spName(e.sp))}</span><span>${esc(u.target)} ${esc(e.time)}</span><span>${curSlide + 1}/${L.length}</span></div>
       <h3>${esc(s.title)}</h3>
       <div><div class="say"><span class="k">${esc(u.say)}</span><ol>${s.say.map(l => `<li>${esc(l)}</li>`).join("")}</ol></div>
@@ -203,7 +209,8 @@ function render() {
   $("#langBtn").hidden = !window.GUIDE_AR;
   const body = { start, talk, demo, poster, how, stack, code, features, repo, ready, qa, evidence, glossary };
   $("#main").innerHTML = SECS.map(([id, c]) => `<section class="sec" id="${id}" style="--sc:var(${c})">${body[id]()}</section>`).join("");
-  $("#toc").innerHTML = `<span class="k">${esc(u.contents)}</span>` + SECS.map(([id, c], i) => `<a href="#${id}" style="--sc:var(${c})"><b>${String(i + 1).padStart(2, "0")}</b>${esc(u.sections[id])}</a>`).join("");
+  const BIND = ["#14275C", "#1D2433", "#1F5FD1", "#14275C", "#B4452C", "#1D2433", "#14275C", "#1F5FD1", "#1D2433", "#B4452C", "#14275C", "#1D2433", "#1F5FD1"];
+  $("#toc").innerHTML = `<p class="shelf">${esc(u.contents)}</p>` + SECS.map(([id], i) => `<a href="#${id}" style="--b:${BIND[i]};--w:${[92, 86, 96, 88, 94, 84, 90, 97, 87, 93, 89, 95, 85][i]}%"><span>${esc(u.sections[id])}</span><i></i></a>`).join("");
   drawSlide(); drawDemo(); drawCode(); drawQa();
   document.querySelectorAll(".vizbox[data-vz]").forEach(el => S.renderViz(el, el.dataset.vz));
   reveal(); spy();

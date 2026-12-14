@@ -5,7 +5,7 @@ window.GUIDE_EN = {
   ui: {
     brand: "Smart Exchange Hub",
     tagline: "The definitive guide to presenting it, and to everything behind it",
-    intro: "For the six of us, and for anyone at City Exchange who wants to see how the hub works. Click any orange ? to learn what a number or a word means. Play the demo clips and click the boxes. Open the visual explainers and try them.",
+    intro: "For the six of us, and for anyone at City Exchange who wants to see how the hub works. Click any ? to learn what a number or a word means. Play the demo clips and click the boxes. Open the visual explainers and try them.",
     present: "Open presenter mode",
     presentHint: "A full-screen walk through the talk, one line at a time, with notes",
     lang: "عربي",
@@ -53,7 +53,7 @@ window.GUIDE_EN = {
     },
     sectionLeads: {
       start: "What the hub is, in three sentences, and the one rule for talking about it.",
-      talk: "Every slide of the deck. Orange ? marks are things an examiner may point at. Click one to see what it means and why it's there.",
+      talk: "Every slide of the deck. The ? marks are things an examiner may point at. Click one to see what it means and why it's there.",
       demo: "The seven stops of Sara's live demo, as short silent clips. The boxes appear as the clip plays. Click a box, or a chip below the clip, to jump there and learn how that part works.",
       poster: "The A0 poster. Click a pin to see what each panel says and what to point at.",
       how: "Small, working models of the ideas behind the hub. Click through them before the talk. They are simplified, and each one says what it leaves out.",

@@ -15,7 +15,7 @@ const SPK = n => EN.speakers[n] ? EN.speakers[n].color : "#232323";
 const AR_NAMES = { Meera: "ميرة", Maitha: "ميثاء", Hessa: "حصة", Sara: "سارة", Maryam: "مريم", Alya: "علياء", Everyone: "الجميع" };
 const spName = n => lang === "ar" && AR_NAMES[n] ? AR_NAMES[n] : n;
 const pct = b => `left:${b[0] / 19.2}%;top:${b[1] / 10.8}%;width:${b[2] / 19.2}%;height:${b[3] / 10.8}%`;
-const TAGC = { number: "#e07a2e", tech: "#3d8fd1", rule: "#cf4f57", careful: "#c39a1f", term: "#b0703a", evidence: "#3a62a8" };
+const TAGC = { number: "#1F5FD1", tech: "#14275C", rule: "#B4452C", careful: "#C8312F", term: "#5A6478", evidence: "#D9822B" };
 const ltr = s => `<code dir="ltr">${esc(s)}</code>`;
 
 /* ---------- the explainer card ---------- */
@@ -84,7 +84,7 @@ function wireDemo(root, d) {
   };
   const explain = k => {
     const w = W[k];
-    how.innerHTML = `<span class="k">${k + 1} / ${W.length}</span><h4>${esc(w[5])}</h4><p>${esc(w[6])}</p>${w[7] ? `<button type="button" class="ghost" data-vz="${w[7]}">${esc(u.seeViz)}: ${esc(G().viz[w[7]].t)} →</button>` : ""}`;
+    how.innerHTML = `<span class="k">${k + 1} / ${W.length}</span><h4>${esc(w[5])}</h4><p>${esc(w[6])}</p>${w[7] ? `<button type="button" class="ghost" data-vz="${w[7]}">${esc(u.seeViz)}: ${esc(G().viz[w[7]].t)}</button>` : ""}`;
   };
   const seek = k => { root.classList.add("started"); v.currentTime = W[k][0] + 0.02; show(k); explain(k); stopAt = null; };
   const setBtn = () => { $(".pp", root).textContent = v.paused ? u.play : u.pause; root.classList.toggle("playing", !v.paused); };
@@ -122,9 +122,9 @@ VIZ.arch = (el, V, u) => {
   const ar = (d, c = "#232323") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="3" marker-end="url(#ah)"/>`;
   el.innerHTML = `<p class="vlead">${esc(V.lead)}</p><svg viewBox="0 0 1000 430" class="vsvg" dir="ltr" role="img" aria-label="${esc(V.t)}">
     <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#232323"/></marker></defs>
-    ${box("symex", 20, 40, 190, 80, "#f1e4c9")}${ar("M215 80 H 268")}${box("views", 272, 40, 170, 80, "#fbe3d0")}${ar("M447 80 H 500")}
-    ${box("conn", 504, 40, 160, 80, "#e07a2e", 1)}${ar("M669 80 H 722")}${box("pg", 726, 40, 250, 80, "#dbe8f5")}
-    ${box("hub", 330, 190, 340, 90, "#3a62a8", 1)}${ar("M720 120 L 640 188")}
+    ${box("symex", 20, 40, 190, 80, "#F6ECD9")}${ar("M215 80 H 268")}${box("views", 272, 40, 170, 80, "#FBE7DA")}${ar("M447 80 H 500")}
+    ${box("conn", 504, 40, 160, 80, "#1F5FD1", 1)}${ar("M669 80 H 722")}${box("pg", 726, 40, 250, 80, "#E3EBF7")}
+    ${box("hub", 330, 190, 340, 90, "#14275C", 1)}${ar("M720 120 L 640 188")}
     ${box("staff", 120, 340, 220, 70, "#fff")}${box("company", 390, 340, 220, 70, "#fff")}${box("worker", 660, 340, 220, 70, "#fff")}
     ${ar("M440 282 L 260 336")}${ar("M500 282 L 500 336")}${ar("M560 282 L 760 336")}
     ${box("bulk", 20, 200, 230, 70, "#fff")}<path d="M330 235 H 255" stroke="#cf4f57" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#ah)" fill="none"/>
