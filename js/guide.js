@@ -214,7 +214,11 @@ function render() {
   drawSlide(); drawDemo(); drawCode(); drawQa();
   document.querySelectorAll(".vizbox[data-vz]").forEach(el => S.renderViz(el, el.dataset.vz));
   reveal(); spy();
+  S.markGloss($("#main"));
 }
+/* parts of the page redraw on click (slide notes, demo, code, Q&A): mark their new text too */
+new MutationObserver(() => { clearTimeout(mo); mo = setTimeout(() => S.markGloss($("#main")), 30); }).observe(document.querySelector("#main"), { childList: true, subtree: true });
+var mo;
 
 /* reveal once when a block enters the view, then stop */
 let io;
@@ -235,6 +239,7 @@ function spy() {
 document.addEventListener("click", e => {
   const t = e.target.closest("button,a"); if (!t) return;
   if (t.dataset.term) return S.openTerm(t.dataset.term, t);
+  if (t.dataset.gloss) return S.openGloss(+t.dataset.gloss, t);
   if (t.dataset.goslide != null) { curSlide = +t.dataset.goslide; drawSlide(); $("#talkv").scrollIntoView({ block: "nearest" }); return; }
   if (t.dataset.step) { curSlide = (curSlide + +t.dataset.step + slides().length) % slides().length; drawSlide(); document.querySelector("#thumbs button.on")?.scrollIntoView({ block: "nearest", inline: "center" }); return; }
   if (t.dataset.godemo != null) { curDemo = +t.dataset.godemo; drawDemo(); return; }

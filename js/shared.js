@@ -27,10 +27,15 @@ function card() {
     document.body.appendChild(el);
     el.addEventListener("click", e => { if (e.target.closest("[data-x-close]")) closeCard(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !el.hidden) { e.stopPropagation(); closeCard(); } }, true);
+    /* a click anywhere outside the panel closes it, and only closes it; another ? opens its own panel */
+    document.addEventListener("click", e => {
+      if (el.hidden || el.contains(e.target) || e.target.closest("[data-term],[data-gloss]")) return;
+      e.preventDefault(); e.stopPropagation(); closeCard(true);
+    }, true);
   }
   return el;
 }
-function closeCard() { const el = card(); el.hidden = true; el.innerHTML = ""; if (card.back) card.back.focus?.(); }
+function closeCard(outside) { const el = card(); el.hidden = true; el.innerHTML = ""; if (!outside && card.back) card.back.focus?.({ preventScroll: true }); }
 function openTerm(id, from) {
   const t = G().terms[id] || EN.terms[id]; if (!t) return;
   openCard({ t: t.t, tag: t.tag, body: t.body, where: t.where, viz: t.viz }, from);
@@ -49,6 +54,41 @@ function openCard(o, from) {
   if (o.viz) renderViz($(".vizbox", el), o.viz);
   $(".xc-close", el).focus();
 }
+
+/* ---------- glossary ? marks in running text ---------- */
+/* The first time a glossary word appears in a section's text it gets a small ?, which opens the same panel. */
+const SKIP = "pre,code,a,button,summary,h1,h2,h3,h4,svg,label,select,.shot,.gl,.mrz,.k,.chip,.tbar,.vizbox,.gq,.gw,#toc,#xcard";
+function glossWords() {
+  const g = G().glossary, ar = lang === "ar";
+  return g.map((t, i) => {
+    const en = EN.glossary[i][0], names = [en];
+    if (ar) { const m = t[0].match(/^(.*?)\s*\(/); if (m) names.push(m[1]); }
+    const v = names.flatMap(n => n.split(" / ")).map(x => x.trim()).filter(x => x.length > 2 && !/^(hub|case)$/i.test(x));
+    return { i, v };
+  }).filter(w => w.v.length);
+}
+function markGloss(root) {
+  const words = glossWords(); if (!words.length) return;
+  const esr = x => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const B = "(?<![\\p{L}\\p{N}])", A = "(?![\\p{L}\\p{N}])";
+  const rx = words.map(w => ({ i: w.i, re: new RegExp(B + "(?:" + w.v.map(esr).join("|") + ")" + A, "u" + (w.v.every(x => x.length > 5) ? "i" : "")), len: Math.max(...w.v.map(x => x.length)) })).sort((a, b) => b.len - a.len);
+  root.querySelectorAll("section.sec").forEach(sec => {
+    const done = new Set([...sec.querySelectorAll(".gq")].map(b => +b.dataset.gloss));
+    const walk = document.createTreeWalker(sec, NodeFilter.SHOW_TEXT, { acceptNode: n => n.nodeValue.trim().length > 2 && !n.parentElement.closest(SKIP) ? 1 : 2 });
+    const nodes = []; while (walk.nextNode()) nodes.push(walk.currentNode);
+    for (let n of nodes) for (const { i, re } of rx) {
+      if (done.has(i)) continue;
+      const m = re.exec(n.nodeValue); if (!m) continue;
+      const mid = n.splitText(m.index), after = mid.splitText(m[0].length);
+      const w = document.createElement("span"); w.className = "gw"; mid.replaceWith(w); w.append(mid);
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "gq"; b.dataset.gloss = i; b.textContent = "?";
+      b.setAttribute("aria-label", G().glossary[i][0]);
+      after.before(b); done.add(i); n = after;
+    }
+  });
+}
+function openGloss(i, from) { const t = G().glossary[i]; openCard({ t: t[0], tag: "term", body: t[1] }, from); }
 
 /* ---------- a slide with ? pins ---------- */
 function slideHtml(id, alt) {
@@ -329,6 +369,6 @@ VIZ.lock = (el, V, u) => {
   draw();
 };
 
-window.SEH = { $, esc, store, G, EN, SPK, spName, pct, TAGC, ltr, openTerm, openCard, closeCard, slideHtml, demoHtml, wireDemo, renderViz, VIZ,
+window.SEH = { $, esc, store, G, EN, SPK, spName, pct, TAGC, ltr, openTerm, openCard, closeCard, markGloss, openGloss, slideHtml, demoHtml, wireDemo, renderViz, VIZ,
   get lang() { return lang; }, setLang(l) { lang = (l === "ar" && window.GUIDE_AR) ? "ar" : "en"; store.set("lang", lang); } };
 })();
