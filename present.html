@@ -514,7 +514,8 @@ function show(push = true) {
   if (push) history.replaceState(null, "", "#/" + stops[cur].id);
 }
 function goto(i, l = 0) { cur = Math.max(0, Math.min(stops.length - 1, i)); li = l; show(); }
-function skip(i) { const s = stops[i]; return me && s.kind === "slide" && s.speaker !== me; }
+/* choosing a person jumps to her part and filters practice questions; Next still walks every slide */
+function skip() { return false; }
 function step(d) {
   const n = stops[cur].n;
   if (d > 0) { if (li < n - 1) { li++; mark(); panel(); return; } let j = cur + 1; while (j < stops.length - 1 && skip(j)) j++; if (j < stops.length) goto(j, 0); }
